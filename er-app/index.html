@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>MEDIPATH | 메디패스 응급 병원 매칭 데모</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f3f4f8;
+      --card: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 0 16px 40px;
+      background: linear-gradient(150deg, #e0edff, #f7f7ff);
+      color: #111827;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 4px 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+    }
+
+    .brand-text-main {
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      font-size: 18px;
+    }
+
+    .brand-text-sub {
+      font-size: 11px;
+      color: #4b5563;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.06);
+      color: #1e40af;
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      font-weight: 500;
+    }
+
+    h1 {
+      text-align: left;
+      margin: 6px 0 4px;
+      font-size: 22px;
+    }
+
+    p.desc {
+      text-align: left;
+      color: #4b5563;
+      font-size: 13px;
+      margin-top: 0;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 16px 18px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      margin-bottom: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #d0d4e4;
+      font-size: 13px;
+      outline: none;
+      background: #f9fafb;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.3);
+      background: #ffffff;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 11px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+    }
+
+    .small {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 10px;
+    }
+
+    .hospital {
+      background: #f5f6ff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 13px;
+      border: 1px solid rgba(129, 140, 248, 0.4);
+    }
+
+    .primary {
+      border-left: 4px solid var(--primary);
+      background: #e0ebff;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      margin-right: 4px;
+      margin-top: 4px;
+    }
+    .tag-green { background: #dcfce7; color: #166534; }
+    .tag-yellow { background: #fef9c3; color: #854d0e; }
+    .tag-red { background: #fee2e2; color: #991b1b; }
+    .tag-blue { background: #dbeafe; color: #1d4ed8; }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 0 10px 30px;
+      }
+      .card {
+        padding: 14px;
+      }
+      h1 {
+        font-size: 19px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-logo">M</div>
+      <div>
+        <div class="brand-text-main">MEDIPATH</div>
+        <div class="brand-text-sub">응급 병원 매칭 데모</div>
+      </div>
+    </div>
+    <div class="badge">골든타임 보호 프로젝트</div>
+  </header>
+
+  <h1>응급실 뺑뺑이를 줄이는<br>데이터 기반 병원 매칭</h1>
+  <p class="desc">
+    구급대원이 환자 정보를 입력하면,<br/>
+    MEDIPATH가 경남 지역 병원들의 수용 가능 상태를 비교해<br/>
+    <b>가장 빨리 치료 가능한 병원</b>을 추천합니다. (데모용 가상 데이터)
+  </p>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">1. 환자 상태 입력</div>
+      <span class="chip">구급대 전용 뷰</span>
+    </div>
+
+    <label>환자 유형</label>
+    <select id="symptom">
+      <option value="stroke">뇌졸중 / 편마비 / 말 어눌</option>
+      <option value="cardio">가슴통증 / 심근경색 의심</option>
+      <option value="trauma">교통사고 / 큰 외상</option>
+      <option value="etc">기타 내과적 응급</option>
+    </select>
+
+    <label>대략 위치</label>
+    <select id="region">
+      <option value="changwon">창원 인근</option>
+      <option value="jinju">진주 인근</option>
+      <option value="gimhae">김해/양산 인근</option>
+      <option value="tongyeong">통영/거제 인근</option>
+    </select>
+
+    <label>의식 상태</label>
+    <select id="conscious">
+      <option value="alert">의식 명료</option>
+      <option value="drowsy">졸림/반혼수</option>
+      <option value="coma">의식 없음</option>
+    </select>
+
+    <label>호흡 상태</label>
+    <select id="breathing">
+      <option value="normal">정상</option>
+      <option value="dyspnea">호흡곤란</option>
+      <option value="apnea">거의/전혀 없음</option>
+    </select>
+
+    <button onclick="recommend()">추천 병원 보기</button>
+    <div class="small">
+      * 실제 병상/수술 가능 여부와는 무관한 시연용 예시입니다.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">2. 병원 추천 결과</div>
+      <span class="chip">AI 매칭 데모</span>
+    </div>
+    <div id="summary" class="small">
+      위에서 환자 정보를 선택하고 버튼을 누르면 결과가 표시됩니다.
+    </div>
+    <div id="list"></div>
+  </div>
+
+<script>
+  const hospitals = [
+    {
+      name: "창원경상국립대병원",
+      region: "changwon",
+      distance: 8,
+      status: "가능",
+      reason: "외상센터, 신경외과, 심장내과 팀 대기",
+      hasStroke: true,
+      hasCardio: true,
+      hasTrauma: true
+    },
+    {
+      name: "창원파티마병원",
+      region: "changwon",
+      distance: 5,
+      status: "제한적 가능",
+      reason: "심장내과 수술 중, 경증 위주 수용",
+      hasStroke: false,
+      hasCardio: true,
+      hasTrauma: false
+    },
+    {
+      name: "삼성창원병원",
+      region: "changwon",
+      distance: 6,
+      status: "불가",
+      reason: "중환자실(ICU) 만실, 수술실 Full",
+      hasStroke: true,
+      hasCardio: true,
+      hasTrauma: true
+    },
+    {
+      name: "진주경상국립대병원",
+      region: "jinju",
+      distance: 7,
+      status: "가능",
+      reason: "중환자실 여유 1병상, 외상팀 가능",
+      hasStroke: true,
+      hasCardio: true,
+      hasTrauma: true
+    },
+    {
+      name: "김해중앙병원",
+      region: "gimhae",
+      distance: 6,
+      status: "제한적 가능",
+      reason: "외상 수술 가능, 뇌졸중 전원 권장",
+      hasStroke: false,
+      hasCardio: true,
+      hasTrauma: true
+    },
+    {
+      name: "거제백병원",
+      region: "tongyeong",
+      distance: 10,
+      status: "가능",
+      reason: "외상/정형외과 수술 가능, 중환자실 여유 1병상",
+      hasStroke: false,
+      hasCardio: false,
+      hasTrauma: true
+    }
+  ];
+
+  function calcSeverity(symptom, conscious, breathing) {
+    let score = 0;
+    if (symptom === "stroke") score += 40;
+    if (symptom === "cardio") score += 35;
+    if (symptom === "trauma") score += 30;
+    if (symptom === "etc")    score += 20;
+
+    if (conscious === "drowsy") score += 15;
+    if (conscious === "coma")   score += 30;
+
+    if (breathing === "dyspnea") score += 15;
+    if (breathing === "apnea")   score += 35;
+
+    return score;
+  }
+
+  function scoreHospital(h, symptom, region, severity) {
+    let score = 0;
+
+    if (h.status === "가능") score += 40;
+    else if (h.status === "제한적 가능") score += 15;
+    else if (h.status === "불가") score -= 999;
+
+    if (symptom === "stroke" && h.hasStroke) score += 25;
+    if (symptom === "cardio" && h.hasCardio) score += 25;
+    if (symptom === "trauma" && h.hasTrauma) score += 25;
+
+    let distBonus = Math.max(0, 20 - h.distance);
+    score += distBonus;
+
+    if (h.region === region) score += 10;
+
+    if (severity >= 90) {
+      if (h.status === "가능") score += 10;
+      if (h.hasStroke || h.hasCardio || h.hasTrauma) score += 5;
+    }
+
+    return score;
+  }
+
+  function getStatusTag(status) {
+    if (status === "가능") {
+      return '<span class="tag tag-green">수용 가능</span>';
+    } else if (status === "제한적 가능") {
+      return '<span class="tag tag-yellow">제한적 가능</span>';
+    } else {
+      return '<span class="tag tag-red">수용 불가</span>';
+    }
+  }
+
+  function getRegionText(region) {
+    if (region === "changwon") return "창원권";
+    if (region === "jinju") return "진주권";
+    if (region === "gimhae") return "김해/양산권";
+    if (region === "tongyeong") return "통영/거제권";
+    return region;
+  }
+
+  function recommend() {
+    const symptom = document.getElementById("symptom").value;
+    const region = document.getElementById("region").value;
+    const conscious = document.getElementById("conscious").value;
+    const breathing = document.getElementById("breathing").value;
+
+    const severity = calcSeverity(symptom, conscious, breathing);
+
+    let severityText = "";
+    if (severity >= 90) severityText = "🚨 매우 위중 (골든타임 위기)";
+    else if (severity >= 60) severityText = "⚠ 중증 (빠른 이송 필요)";
+    else severityText = "🙂 비교적 안정";
+
+    const scored = hospitals.map(h => {
+      return { ...h, score: scoreHospital(h, symptom, region, severity) };
+    }).sort((a, b) => b.score - a.score);
+
+    const summaryDiv = document.getElementById("summary");
+    const listDiv = document.getElementById("list");
+
+    summaryDiv.innerHTML =
+      `추정 중증도 점수: <b>${severity}</b>점 – ${severityText}<br>` +
+      `<span class="small">(* 실제 중증도 분류와는 다를 수 있는 데모용 계산입니다.)</span>`;
+
+    listDiv.innerHTML = "";
+
+    scored.forEach((h, index) => {
+      const isPrimary = index === 0 && h.score > -900 && h.status !== "불가";
+      const tags = [
+        getStatusTag(h.status),
+        `<span class="tag tag-blue">${getRegionText(h.region)}</span>`
+      ];
+
+      let specTags = "";
+      if (h.hasStroke) specTags += '<span class="tag tag-blue">뇌졸중 가능</span>';
+      if (h.hasCardio) specTags += '<span class="tag tag-blue">심장 집중치료 가능</span>';
+      if (h.hasTrauma) specTags += '<span class="tag tag-blue">외상 수술 가능</span>';
+
+      listDiv.innerHTML += `
+        <div class="hospital ${isPrimary ? "primary" : ""}">
+          <b>${index+1}순위. ${h.name}</b><br/>
+          거리: 약 ${h.distance}km<br/>
+          점수: ${h.score}<br/>
+          상태: ${tags.join(" ")}<br/>
+          ${specTags}<br/>
+          사유: ${h.reason}
+        </div>
+      `;
+    });
+  }
+</script>
+</body>
+</html>
